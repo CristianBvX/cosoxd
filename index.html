@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verificador de Peso</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: #555;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #764ba2;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        /* Pantalla completa con imagen giratoria */
+        .fullscreen-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgb(255, 255, 255);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .fullscreen-overlay.active {
+            display: flex;
+        }
+
+        .rotating-image {
+            max-width: 95vw;
+            max-height: 95vh;
+            width: auto;
+            height: auto;
+            animation: rotate360 8s linear infinite;
+        }
+
+        @keyframes rotate360 {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .error-message {
+            color: #e74c3c;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .loader {
+            display: none;
+            color: white;
+            font-size: 24px;
+            text-align: center;
+        }
+
+        .loader.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid white;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏋️ Verificador de Peso</h1>
+        <div class="input-group">
+            <label for="peso">Ingresa tu peso (en kg):</label>
+            <input type="number" id="peso" placeholder="Ej: 85" min="0" step="0.1">
+            <div class="error-message" id="errorMsg"></div>
+        </div>
+        <button onclick="verificarPeso()">Verificar</button>
+    </div>
+
+    <!-- Overlay de pantalla completa -->
+    <div class="fullscreen-overlay" id="overlay">
+        <div class="loader" id="loader">
+            <div class="spinner"></div>
+            <p>Cargando...</p>
+        </div>
+        <img class="rotating-image" id="imagenGiratoria" src="" alt="Imagen especial" style="display:none;">
+    </div>
+
+    <!-- Audio para la música -->
+    <audio id="musicaFondo" preload="auto"></audio>
+
+    <script>
+        // Precargar el audio cuando la página se abre para evitar delays
+        window.addEventListener('load', () => {
+            const musica = document.getElementById('musicaFondo');
+            musica.src = 'audio.mp3'; // Precargar el audio inmediatamente
+        });
+    </script>
+
+    <script>
+        function verificarPeso() {
+            const pesoInput = document.getElementById('peso').value;
+            const errorMsg = document.getElementById('errorMsg');
+            
+            // Validación
+            if (pesoInput === '') {
+                errorMsg.textContent = '⚠️ Por favor, ingresa un peso';
+                return;
+            }
+
+            const peso = parseFloat(pesoInput);
+
+            if (isNaN(peso) || peso <= 0) {
+                errorMsg.textContent = '⚠️ Por favor, ingresa un número válido';
+                return;
+            }
+
+            errorMsg.textContent = '';
+
+            // Si el peso es mayor a 90kg
+            if (peso > 90) {
+                mostrarPantallaCompleta();
+            } else {
+                alert(`✅ Tu peso es ${peso}kg. ¡Todo bien!`);
+            }
+        }
+
+        function mostrarPantallaCompleta() {
+            // ============================================
+            // AQUÍ ASIGNA TU IMAGEN
+            // ============================================
+            const urlImagen = 'imagenxd.jpg'; // CAMBIA ESTA URL POR TU IMAGEN
+            
+            // ============================================
+            // AQUÍ ASIGNA TU MÚSICA
+            // ============================================
+            const urlMusica = 'audio.mp3'; // CAMBIA ESTA URL POR TU .mp3
+
+            const overlay = document.getElementById('overlay');
+            const imagen = document.getElementById('imagenGiratoria');
+            const musica = document.getElementById('musicaFondo');
+            const loader = document.getElementById('loader');
+
+            // Mostrar overlay inmediatamente
+            overlay.classList.add('active');
+            loader.classList.remove('active');
+            
+            // Asignar imagen y reproducir inmediatamente
+            imagen.src = urlImagen;
+            imagen.style.display = 'block';
+            
+            // Asignar y reproducir audio en paralelo (sin esperar)
+            musica.src = urlMusica;
+            musica.currentTime = 0; // Reiniciar desde el inicio
+            musica.play().catch(err => {
+                console.log('Audio no se pudo reproducir automáticamente');
+            });
+
+            // Opcional: Cerrar pantalla completa después de 30 segundos
+            // Descomenta la siguiente línea si lo deseas
+            // setTimeout(cerrarPantallaCompleta, 30000);
+        }
+
+        function cerrarPantallaCompleta() {
+            const overlay = document.getElementById('overlay');
+            const musica = document.getElementById('musicaFondo');
+            const loader = document.getElementById('loader');
+            const imagen = document.getElementById('imagenGiratoria');
+
+            overlay.classList.remove('active');
+            loader.classList.remove('active');
+            imagen.style.display = 'none';
+            musica.pause();
+            musica.currentTime = 0;
+        }
+
+        // Permitir cerrar con la tecla ESC
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                cerrarPantallaCompleta();
+            }
+        });
+
+        // Permitir cerrar al hacer clic en la pantalla
+        document.getElementById('overlay').addEventListener('click', cerrarPantallaCompleta);
+
+        // Permitir enviar con Enter
+        document.getElementById('peso').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                verificarPeso();
+            }
+        });
+    </script>
+</body>
+</html>
